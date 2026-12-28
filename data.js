@@ -357,18 +357,30 @@ window.KONOUZ_ENGINE = (function () {
     return createEmptyMonthSeason(monthKey, monthKey >= '2027-01' ? 'upcoming' : 'awaiting');
   }
 
+  function seasonHasRecordedData(season) {
+    if (!season || !Array.isArray(season.players)) return false;
+    return season.players.some((p) => {
+      if (!p) return false;
+      const hasWeeks = p.weeks && Object.values(p.weeks).some((w) => Array.isArray(w) && w.length > 0);
+      return Boolean(hasWeeks || Number(p.successfulRenewals) > 0 || p.exceptionalApproved);
+    });
+  }
+
   function getLatestPublishedMonthKey(store) {
     const publishedKeys = Object.keys(store.months || {})
-      .filter((k) => store.months[k] && store.months[k].status === 'published')
+      .filter((k) => {
+        const m = store.months[k];
+        return m && (m.status === 'published' || seasonHasRecordedData(m));
+      })
       .sort();
     return publishedKeys.length > 0 ? publishedKeys[publishedKeys.length - 1] : LAUNCH_MONTH;
   }
 
   function getSeasonStatusMeta(season) {
-    if (season.status === 'published') {
+    if (season && (season.status === 'published' || seasonHasRecordedData(season))) {
       return { code: 'published', label: 'مكتمل ومنشور', shortLabel: 'مكتمل' };
     }
-    if (season.status === 'awaiting') {
+    if (season && season.status === 'awaiting') {
       return { code: 'awaiting', label: 'بانتظار البيانات', shortLabel: 'بانتظار البيانات' };
     }
     return { code: 'upcoming', label: 'موسم قادم', shortLabel: 'قادم' };
@@ -838,6 +850,7 @@ window.KONOUZ_ENGINE = (function () {
     sanitizeSeasonForPublic,
     sanitizeStoreForPublic,
     getOrCreateMonth,
+    seasonHasRecordedData,
     getLatestPublishedMonthKey,
     getSeasonStatusMeta,
     resolvePlayerMeta,

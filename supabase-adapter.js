@@ -1,7 +1,7 @@
 /**
  * محوّل البيانات والدخول — دوري الميديا بايرز (فريق كنوز)
  *
- * - القراءة العامة: تقرأ من جدول leaderboard_public فقط (بدون تسجيل دخول، وخالية من الملاحظات الخاصة).
+ * - القراءة العامة: تقرأ مباشرة من جدول leaderboard_public عبر fetch مع cache: 'no-store' (بدون اعتماد على تحميل CDN، وخالية من الملاحظات الخاصة).
  * - لوحة الإدارة: تسجيل دخول حقيقي بالبريد الإلكتروني وكلمة المرور مع تحقق صلاحيات الأدمن عبر الخادم.
  * - الكتابة والمسودات الخاصة: في جدول seasons_private المحمي بصلاحيات قاعدة البيانات للأدمن فقط.
  */
@@ -9,13 +9,11 @@ window.KONOUZ_SUPABASE = (function () {
   'use strict';
 
   const cfg = window.KONOUZ_SUPABASE_CONFIG || {};
-  const isConfigured = Boolean(
-    cfg.url &&
-    cfg.anonKey &&
-    window.supabase &&
-    typeof window.supabase.createClient === 'function'
-  );
-  const client = isConfigured ? window.supabase.createClient(cfg.url, cfg.anonKey) : null;
+  const hasConfig = Boolean(cfg.url && cfg.anonKey);
+  const client = hasConfig && window.supabase && typeof window.supabase.createClient === 'function'
+    ? window.supabase.createClient(cfg.url, cfg.anonKey)
+    : null;
+  const isConfigured = hasConfig;
 
   function stripPrivateFromSeason(season) {
     if (!season || typeof season !== 'object') return season;
@@ -28,6 +26,19 @@ window.KONOUZ_SUPABASE = (function () {
       });
     }
     return copy;
+  }
+
+  function seasonPayloadHasScores(payload) {
+    if (!payload || !Array.isArray(payload.players)) return false;
+    return payload.players.some((p) => {
+      if (!p || typeof p !== 'object') return false;
+      const hasWeeks = p.weeks && Object.values(p.weeks).some((w) => Array.isArray(w) && w.length > 0);
+      return Boolean(hasWeeks || Number(p.successfulRenewals) > 0 || p.exceptionalApproved);
+    });
+  }
+
+  function delay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   async function checkIsAdmin() {
@@ -77,25 +88,57 @@ window.KONOUZ_SUPABASE = (function () {
     await client.auth.signOut();
   }
 
-  async function loadPublicMonths() {
-    if (!client) return null;
-    const { data, error } = await client
-      .from('leaderboard_public')
-      .select('month_key, payload, status, published_at')
-      .order('month_key', { ascending: true });
-
-    if (error) {
-      console.warn('Public leaderboard read error:', error.code || '', error.message);
-      return null;
+  async function fetchPublicLeaderboardRows() {
+    const endpoint = `${String(cfg.url).replace(/\/$/, '')}/rest/v1/leaderboard_public?select=month_key,payload,status,published_at&order=month_key.asc`;
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        apikey: cfg.anonKey,
+        Accept: 'application/json'
+      }
+    });
+    if (!res.ok) {
+      let errText = '';
+      try { errText = await res.text(); } catch (_err) { /* ignore */ }
+      throw new Error(`HTTP ${res.status}${errText ? `: ${errText}` : ''}`);
     }
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function loadPublicMonths() {
+    if (!hasConfig) return null;
+    let rows = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        rows = await fetchPublicLeaderboardRows();
+        break;
+      } catch (err) {
+        if (attempt === 0) {
+          await delay(1200);
+          continue;
+        }
+        console.warn('Public leaderboard read error:', err && err.message ? err.message : err);
+        return null;
+      }
+    }
+
     const months = {};
-    (data || []).forEach((row) => {
+    (rows || []).forEach((row) => {
       if (row && row.month_key && row.payload) {
         const cleanPayload = stripPrivateFromSeason(row.payload);
+        const effectiveStatus = (
+          seasonPayloadHasScores(cleanPayload) ||
+          row.status === 'published' ||
+          cleanPayload.status === 'published'
+        )
+          ? 'published'
+          : (row.status || cleanPayload.status || 'awaiting');
         months[row.month_key] = {
           ...cleanPayload,
           monthKey: row.month_key,
-          status: row.status || cleanPayload.status || 'published',
+          status: effectiveStatus,
           publishedAt: row.published_at || cleanPayload.publishedAt || null
         };
       }

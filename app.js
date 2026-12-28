@@ -217,7 +217,7 @@
   function updateDraftIndicator() {
     const dot = document.getElementById('adminDraftDot');
     if (dot) {
-      dot.classList.toggle('visible', hasUnpublishedChanges());
+      dot.classList.toggle('visible', Boolean(adminSessionUser) && hasUnpublishedChanges());
     }
   }
 
@@ -1854,10 +1854,16 @@
     try {
       const pubMonths = await SUPA.loadPublicMonths();
       if (pubMonths && Object.keys(pubMonths).length > 0) {
-        publishedStore.months = { ...publishedStore.months, ...pubMonths };
+        const baseMonths = ENGINE.sanitizeStoreForPublic(ENGINE.createInitialStore()).months;
+        publishedStore.months = { ...baseMonths, ...pubMonths };
         saveStore(STORAGE_KEYS.published, publishedStore);
         if (!new URLSearchParams(window.location.search).get('month')) {
           activeMonthKey = ENGINE.getLatestPublishedMonthKey(publishedStore);
+        }
+        const parsed = ENGINE.parseMonthKey(activeMonthKey);
+        if (parsed) {
+          calendarViewYear = parsed.year;
+          if (parsed.year > extraMaxYear) extraMaxYear = parsed.year;
         }
         renderAll();
       }
