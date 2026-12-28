@@ -9,7 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
+  <meta name="app-version" content="20261228-r2" />
+  <link rel="stylesheet" href="styles.css?v=20261228-r2" />
 </head>
 <body>
   <!-- الشريط العلوي -->
@@ -322,9 +324,12 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="supabase-adapter.js"></script>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="supabase-config.js?v=20261228-r2"></script>
+  <script src="supabase-adapter.js?v=20261228-r2"></script>
+  <script src="data.js?v=20261228-r2"></script>
+  <script src="app.js?v=20261228-r2"></script>
+  <script>
+    (function(){var V="20261228-r2";try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.version&&j.version!==V){var u=new URL(location.href);u.searchParams.set("v",j.version);location.replace(u.toString());}}).catch(function(){});}catch(e){}})();
+  </script>
 </body>
 </html>
