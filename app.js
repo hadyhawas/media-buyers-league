@@ -728,7 +728,11 @@
     if (!tabsEl || !panelEl) return;
 
     const player = state.playersById[selectedPlayerId] || state.standings[0];
-    if (!player) return;
+    if (!player) {
+      tabsEl.innerHTML = '';
+      panelEl.innerHTML = `<div class="dance-empty-state">لا يوجد لاعبون مسجَّلون في تشكيلة ${escapeHtml(state.monthLabel)}.</div>`;
+      return;
+    }
 
     const history = ENGINE.computePlayerHistory(publishedStore, player.id, window.KONOUZ_APPROVED_ASSETS);
 
@@ -1051,7 +1055,6 @@
   function syncAdminGateView() {
     const loginView = document.getElementById('adminLoginView');
     const editorView = document.getElementById('adminEditorView');
-    const sessionEl = document.getElementById('adminSessionUser');
     const openBtn = document.getElementById('openAdminBtn');
     const errEl = document.getElementById('adminLoginError');
 
@@ -1061,7 +1064,6 @@
     if (adminSessionUser) {
       if (loginView) loginView.style.display = 'none';
       if (editorView) editorView.style.display = 'flex';
-      if (sessionEl) sessionEl.textContent = `مسجّل الدخول: ${adminSessionUser}`;
       renderAdminBody();
     } else {
       if (editorView) editorView.style.display = 'none';
@@ -1124,6 +1126,27 @@
     updateDraftIndicator();
   }
 
+  function collectAllKnownPlayers() {
+    const map = {};
+    ENGINE.PLAYER_ORDER.forEach((id) => {
+      const m = ENGINE.CHARACTER_ROSTER[id];
+      map[id] = { id, name: m.name, archetype: m.archetype, color: m.color, customMeta: null };
+    });
+    const scanStore = (st) => {
+      Object.values((st && st.months) || {}).forEach((monthObj) => {
+        (monthObj.players || []).forEach((p) => {
+          if (!map[p.id]) {
+            const m = ENGINE.resolvePlayerMeta(p);
+            map[p.id] = { id: p.id, name: m.name, archetype: m.archetype, color: m.color, customMeta: p.customMeta || null };
+          }
+        });
+      });
+    };
+    scanStore(publishedStore);
+    scanStore(draftStore);
+    return Object.values(map);
+  }
+
   function renderAdminMonthToolbar() {
     const toolbar = document.getElementById('adminMonthToolbar');
     if (!toolbar) return;
@@ -1177,7 +1200,7 @@
         </button>`).join('');
 
       const rows = draftSeason.players.map((p) => {
-        const meta = ENGINE.CHARACTER_ROSTER[p.id];
+        const meta = ENGINE.resolvePlayerMeta(p);
         const scores = p.weeks[adminSelectedWeek];
         const isEval = Array.isArray(scores);
         const weekSum = isEval ? scores.reduce((a, b) => a + Number(b || 0), 0) : 0;
@@ -1224,12 +1247,12 @@
                 <th>المجموع<br/><span class="num" style="font-size:0.7rem;">/ 60</span></th>
               </tr>
             </thead>
-            <tbody>${rows}</tbody>
+            <tbody>${rows || '<tr><td colspan="8" style="color:var(--text-muted);padding:18px;">لا يوجد لاعبون في هذا الشهر. يمكنك إضافتهم من تبويب «تشكيلة الشهر».</td></tr>'}</tbody>
           </table>
         </div>`;
     } else if (adminActiveTab === 'renewals') {
       const rows = draftSeason.players.map((p) => {
-        const meta = ENGINE.CHARACTER_ROSTER[p.id];
+        const meta = ENGINE.resolvePlayerMeta(p);
         const rate = p.eligibleRenewals > 0 ? Math.round((p.successfulRenewals / p.eligibleRenewals) * 100) : null;
         const qualified = p.eligibleRenewals > 0 && p.successfulRenewals > 0 && (p.successfulRenewals / p.eligibleRenewals) >= ENGINE.GOLDEN_BOOT_MIN_RATE;
         return `
@@ -1250,11 +1273,11 @@
       }).join('');
 
       const privateInputs = draftSeason.players.map((p) => {
-        const meta = ENGINE.CHARACTER_ROSTER[p.id];
+        const meta = ENGINE.resolvePlayerMeta(p);
         return `
           <div style="margin-bottom:10px;">
-            <label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:4px;color:var(--text-secondary);">ملاحظات خاصة — ${escapeHtml(meta.name)} (${escapeHtml(ENGINE.getMonthLabelAr(adminMonthKey))} · لا تُنشر للعامة)</label>
-            <input type="text" class="admin-text-input" value="${escapeHtml(p.privateNotes || '')}" placeholder="ملاحظات سرية أو تواريخ عقود خاصة بهادي فقط..." data-private-note="${p.id}" />
+            <label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:4px;color:var(--text-secondary);">ملاحظات خاصة — ${escapeHtml(meta.name)} (${escapeHtml(ENGINE.getMonthLabelAr(adminMonthKey))})</label>
+            <input type="text" class="admin-text-input" value="${escapeHtml(p.privateNotes || '')}" placeholder="ملاحظات داخلية لا تظهر في الصفحة العامة..." data-private-note="${p.id}" />
           </div>`;
       }).join('');
 
@@ -1274,15 +1297,15 @@
           </table>
         </div>
         <div class="private-shield-box">
-          <div class="private-shield-title">🔒 سجل خاص بهادي فقط — محجوب تمامًا عن الصفحة العامة</div>
+          <div class="private-shield-title">🔒 ملاحظات داخلية خاصة بالإدارة (لا تُنشر للعامة)</div>
           <p style="margin:0 0 12px;font-size:0.8rem;color:var(--text-secondary);">
-            تُحفظ هذه الملاحظات في مسودة الأدمن فقط وتُزال تلقائيًا قبل النشر إلى لوحة الصدارة العامة.
+            تُحفظ هذه الملاحظات داخل سجل الإدارة فقط وتُحذف تلقائيًا قبل النشر إلى لوحة الصدارة العامة.
           </p>
           ${privateInputs}
         </div>`;
     } else if (adminActiveTab === 'exceptional') {
       const rows = draftSeason.players.map((p) => {
-        const meta = ENGINE.CHARACTER_ROSTER[p.id];
+        const meta = ENGINE.resolvePlayerMeta(p);
         return `
           <tr>
             <td><strong style="color:#fff;">${escapeHtml(meta.name)}</strong></td>
@@ -1306,7 +1329,7 @@
 
       body.innerHTML = `
         <p style="margin:0 0 14px;font-size:0.86rem;color:var(--text-secondary);">
-          اعتماد نتيجة استثنائية في <strong>${escapeHtml(ENGINE.getMonthLabelAr(adminMonthKey))}</strong> يمنح اللاعب لقب <strong>«أسطورة»</strong>، وإذا جمع معها «سوبر ستار» يتوَّج بلقب <strong>«البابا»</strong>!
+          اعتماد نتيجة استثنائية في <strong>${escapeHtml(ENGINE.getMonthLabelAr(adminMonthKey))}</strong> يمنح اللاعب لقب <strong>«أسطورة»</strong>، وإذا جمع معها «سوبر ستار» يتوَّج بلقب <strong>«البابا»</strong>.
         </p>
         <div class="table-scroll">
           <table class="admin-score-table">
@@ -1319,6 +1342,72 @@
             </thead>
             <tbody>${rows}</tbody>
           </table>
+        </div>`;
+    } else if (adminActiveTab === 'roster') {
+      const currentIds = new Set(draftSeason.players.map((p) => p.id));
+      const allKnown = collectAllKnownPlayers();
+      const availableToAdd = allKnown.filter((p) => !currentIds.has(p.id));
+      const monthLabel = ENGINE.getMonthLabelAr(adminMonthKey);
+
+      const currentRowsHtml = draftSeason.players.map((p) => {
+        const meta = ENGINE.resolvePlayerMeta(p);
+        return `
+          <div class="roster-item">
+            <div class="roster-item-info">
+              <span class="roster-color-swatch" style="background:${meta.color};"></span>
+              <div>
+                <div style="font-weight:800;color:#fff;font-size:0.92rem;">${escapeHtml(meta.name)}</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(meta.archetype)}${meta.isCustomPlayer ? ' · لاعب مضاف بالاسم' : ''}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-remove-player" data-remove-month-player="${p.id}">إزالة من ${escapeHtml(ENGINE.getMonthShortAr(adminMonthKey))}</button>
+          </div>`;
+      }).join('');
+
+      const addExistingHtml = availableToAdd.length > 0
+        ? `
+          <div class="roster-add-row">
+            <select id="addExistingPlayerSelect" class="admin-select" aria-label="اختر لاعبًا لإضافته لهذا الشهر">
+              ${availableToAdd.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.archetype)})</option>`).join('')}
+            </select>
+            <button type="button" class="btn-ghost" id="addExistingPlayerBtn">+ إضافة للشهر</button>
+          </div>`
+        : '<div style="font-size:0.8rem;color:var(--text-muted);">جميع اللاعبين المسجلين موجودون بالفعل في تشكيلة هذا الشهر.</div>';
+
+      body.innerHTML = `
+        <p style="margin:0 0 14px;font-size:0.84rem;color:var(--text-secondary);">
+          تعديل التشكيلة هنا يخص <strong>${escapeHtml(monthLabel)}</strong> فقط، ولا يؤثر أبدًا على الشهور السابقة أو تاريخ وألقاب اللاعبين فيها.
+        </p>
+        <div class="roster-section-grid">
+          <div class="roster-panel">
+            <h3>تشكيلة ${escapeHtml(monthLabel)} الحالية (${draftSeason.players.length})</h3>
+            ${currentRowsHtml || '<div style="color:var(--text-muted);font-size:0.84rem;">لا يوجد لاعبون في هذا الشهر حاليًا.</div>'}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="roster-panel">
+              <h3>إضافة لاعب من القائمة الحالية</h3>
+              ${addExistingHtml}
+            </div>
+
+            <div class="roster-panel">
+              <h3>إضافة لاعب جديد بالاسم</h3>
+              <div class="login-field">
+                <label for="newPlayerNameInput">اسم اللاعب</label>
+                <input type="text" id="newPlayerNameInput" class="admin-text-input" placeholder="مثال: أحمد طارق" />
+              </div>
+              <div class="login-field">
+                <label for="newPlayerRoleInput">اللقب أو الدور (اختياري)</label>
+                <input type="text" id="newPlayerRoleInput" class="admin-text-input" placeholder="مثال: المحارب الجديد" />
+              </div>
+              <div class="roster-add-row">
+                <label for="newPlayerColorInput" style="font-size:0.8rem;font-weight:800;color:var(--text-secondary);">اللون المميز:</label>
+                <input type="color" id="newPlayerColorInput" value="#06b6d4" style="width:48px;height:40px;border:none;border-radius:8px;background:transparent;cursor:pointer;" />
+                <button type="button" class="btn-publish" id="addCustomPlayerBtn" style="flex:1;">+ إضافة لاعب جديد للشهر</button>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">يظهر اللاعب فورًا بكارت مؤقت باسمه ويمكن ربط شخصيته وكارته الرسمي لاحقًا.</div>
+            </div>
+          </div>
         </div>`;
     }
 
@@ -1469,7 +1558,61 @@
         return;
       }
 
-      // حفظ مسودة الشهر (Supabase seasons_private أو محليًا في المعاينة)
+      // إزالة لاعب من الشهر الحالي فقط (لا يؤثر على الشهور السابقة)
+      const removePlayerBtn = e.target.closest('[data-remove-month-player]');
+      if (removePlayerBtn) {
+        const pid = removePlayerBtn.getAttribute('data-remove-month-player');
+        const draftSeason = ensureDraftMonth(adminMonthKey);
+        const target = draftSeason.players.find((p) => p.id === pid);
+        const targetName = target ? ENGINE.resolvePlayerMeta(target).name : pid;
+        draftSeason.players = draftSeason.players.filter((p) => p.id !== pid);
+        renderAdminBody();
+        showToast(`تمت إزالة ${targetName} من تشكيلة ${ENGINE.getMonthLabelAr(adminMonthKey)} فقط.`);
+        return;
+      }
+
+      // إضافة لاعب من القائمة الحالية للشهر
+      if (e.target.closest('#addExistingPlayerBtn')) {
+        const sel = document.getElementById('addExistingPlayerSelect');
+        if (sel && sel.value) {
+          const draftSeason = ensureDraftMonth(adminMonthKey);
+          if (!draftSeason.players.some((p) => p.id === sel.value)) {
+            const known = collectAllKnownPlayers().find((p) => p.id === sel.value);
+            draftSeason.players.push(ENGINE.createEmptyPlayerRecord(sel.value, known ? known.customMeta : null));
+            renderAdminBody();
+            showToast(`تمت إضافة ${known ? known.name : sel.value} إلى ${ENGINE.getMonthLabelAr(adminMonthKey)}.`);
+          }
+        }
+        return;
+      }
+
+      // إضافة لاعب جديد بالاسم للشهر الحالي
+      if (e.target.closest('#addCustomPlayerBtn')) {
+        const nameInput = document.getElementById('newPlayerNameInput');
+        const roleInput = document.getElementById('newPlayerRoleInput');
+        const colorInput = document.getElementById('newPlayerColorInput');
+        const name = nameInput ? nameInput.value.trim() : '';
+        if (!name) {
+          showToast('يرجى كتابة اسم اللاعب أولًا.');
+          return;
+        }
+        const archetype = (roleInput && roleInput.value.trim()) || 'عضو الفريق';
+        const color = (colorInput && colorInput.value) || '#06b6d4';
+        const slug = 'player_' + Date.now().toString(36);
+        const draftSeason = ensureDraftMonth(adminMonthKey);
+        draftSeason.players.push(ENGINE.createEmptyPlayerRecord(slug, {
+          name,
+          shortName: name.split(/\s+/)[0] || name,
+          archetype,
+          bio: 'عضو جديد في تشكيلة الدوري لهذا الشهر.',
+          color
+        }));
+        renderAdminBody();
+        showToast(`تمت إضافة ${name} إلى تشكيلة ${ENGINE.getMonthLabelAr(adminMonthKey)}.`);
+        return;
+      }
+
+      // حفظ مسودة الشهر
       if (e.target.closest('#saveDraftBtn')) {
         const draftSeason = ensureDraftMonth(adminMonthKey);
         if (SUPA.isConfigured && SUPA.savePrivateDraft) {
@@ -1477,13 +1620,13 @@
             .then(() => {
               saveStore(STORAGE_KEYS.draft, draftStore);
               updateAdminStatusBar();
-              showToast(`تم حفظ مسودة ${ENGINE.getMonthLabelAr(adminMonthKey)} بأمان في Supabase.`);
+              showToast(`تم حفظ مسودة ${ENGINE.getMonthLabelAr(adminMonthKey)} بنجاح.`);
             })
             .catch((err) => showToast(err.message || 'تعذّر حفظ المسودة.'));
         } else {
           saveStore(STORAGE_KEYS.draft, draftStore);
           updateAdminStatusBar();
-          showToast(`تم حفظ مسودة ${ENGINE.getMonthLabelAr(adminMonthKey)} محليًا (لم تُنشر للعامة بعد).`);
+          showToast(`تم حفظ مسودة ${ENGINE.getMonthLabelAr(adminMonthKey)} (لم تُنشر للعامة بعد).`);
         }
         return;
       }
@@ -1519,7 +1662,7 @@
         if (SUPA.isConfigured && SUPA.publishMonth) {
           SUPA.publishMonth(adminMonthKey, draftSeason, sanitizedPublic)
             .then(finishPublish)
-            .catch((err) => showToast(err.message || 'تعذّر نشر الشهر في Supabase.'));
+            .catch((err) => showToast(err.message || 'تعذّر نشر الشهر.'));
         } else {
           finishPublish();
         }

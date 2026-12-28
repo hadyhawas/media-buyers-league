@@ -374,8 +374,54 @@ window.KONOUZ_ENGINE = (function () {
     return { code: 'upcoming', label: 'موسم قادم', shortLabel: 'قادم' };
   }
 
-  function resolvePlayerMedia(playerId, mediaOverrides) {
-    const meta = CHARACTER_ROSTER[playerId];
+  function buildFallbackSvgDataUri(name, color, isCard) {
+    const initial = String(name || '؟').trim().charAt(0) || '؟';
+    const safeColor = /^#[0-9a-fA-F]{6}$/.test(color || '') ? color : '#00E5FF';
+    const svg = isCard
+      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 624"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2b0c42"/><stop offset="100%" stop-color="#12041d"/></linearGradient></defs><rect width="360" height="624" fill="url(#g)"/><rect x="16" y="16" width="328" height="592" rx="22" fill="none" stroke="${safeColor}" stroke-width="4" stroke-opacity="0.75"/><circle cx="180" cy="245" r="88" fill="${safeColor}" fill-opacity="0.16" stroke="${safeColor}" stroke-width="3"/><text x="180" y="274" text-anchor="middle" fill="#ffffff" font-family="Cairo,sans-serif" font-size="84" font-weight="900">${initial}</text><rect x="44" y="492" width="272" height="58" rx="14" fill="#f5b731" fill-opacity="0.2" stroke="#f5b731" stroke-width="2"/><text x="180" y="530" text-anchor="middle" fill="#ffe58f" font-family="Cairo,sans-serif" font-size="28" font-weight="900">${String(name || '').replace(/[<>&"']/g, '')}</text></svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#1e0830"/><circle cx="100" cy="100" r="72" fill="${safeColor}" fill-opacity="0.2" stroke="${safeColor}" stroke-width="4"/><text x="100" y="124" text-anchor="middle" fill="#ffffff" font-family="Cairo,sans-serif" font-size="78" font-weight="900">${initial}</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function resolvePlayerMeta(raw) {
+    if (CHARACTER_ROSTER[raw.id]) {
+      return CHARACTER_ROSTER[raw.id];
+    }
+    const c = raw.customMeta || {};
+    const name = (c.name || raw.id || 'لاعب جديد').trim();
+    const color = c.color || '#06B6D4';
+    return {
+      id: raw.id,
+      name,
+      shortName: c.shortName || name.split(/\s+/)[0] || name,
+      position: 'MB',
+      archetype: (c.archetype || 'عضو الفريق').trim(),
+      enArchetype: 'MEDIA BUYER',
+      bio: (c.bio || 'عضو جديد في تشكيلة الدوري لهذا الشهر.').trim(),
+      celebrationDesc: (c.archetype || 'عضو الفريق').trim(),
+      sizeClass: 'size-magdy',
+      color,
+      colorLight: c.colorLight || '#A5F3FC',
+      colorDeep: c.colorDeep || '#0E7490',
+      glowRgba: c.glowRgba || 'rgba(6, 182, 212, 0.38)',
+      isCustomPlayer: true
+    };
+  }
+
+  function resolvePlayerMedia(raw, meta, mediaOverrides) {
+    if (meta.isCustomPlayer) {
+      const cardFallback = buildFallbackSvgDataUri(meta.name, meta.color, true);
+      const avFallback = buildFallbackSvgDataUri(meta.name, meta.color, false);
+      return {
+        cardBaseSrc: cardFallback,
+        cardWeekSrc: cardFallback,
+        cardChampionSrc: cardFallback,
+        avatarBaseSrc: avFallback,
+        avatarChampionSrc: avFallback,
+        celebrationSrc: avFallback
+      };
+    }
+    const playerId = raw.id;
     const cardsOv = mediaOverrides && mediaOverrides.cards && mediaOverrides.cards[playerId];
     const avatarsOv = mediaOverrides && mediaOverrides.avatars && mediaOverrides.avatars[playerId];
     const celOv = mediaOverrides && mediaOverrides.celebrations && mediaOverrides.celebrations[playerId];
@@ -389,14 +435,31 @@ window.KONOUZ_ENGINE = (function () {
     };
   }
 
+  function createEmptyPlayerRecord(id, customMeta) {
+    const rec = {
+      id,
+      weeks: { w1: null, w2: null, w3: null, w4: null },
+      clientsCount: 0,
+      eligibleRenewals: 0,
+      successfulRenewals: 0,
+      exceptionalApproved: false,
+      exceptionalSummary: '',
+      privateNotes: ''
+    };
+    if (customMeta) {
+      rec.customMeta = customMeta;
+    }
+    return rec;
+  }
+
   /**
    * حساب جميع المؤشرات والترتيب والألقاب ونجوم الجولات لشهر محدد من البيانات الفعلية فقط
    */
   function computeLeagueState(seasonData, mediaOverrides) {
     const statusMeta = getSeasonStatusMeta(seasonData);
-    const playersComputed = seasonData.players.map((raw) => {
-      const meta = CHARACTER_ROSTER[raw.id];
-      const media = resolvePlayerMedia(raw.id, mediaOverrides);
+    const playersComputed = (seasonData.players || []).map((raw) => {
+      const meta = resolvePlayerMeta(raw);
+      const media = resolvePlayerMedia(raw, meta, mediaOverrides);
 
       const weekTotals = {};
       const evaluatedWeekIds = [];
@@ -500,7 +563,9 @@ window.KONOUZ_ENGINE = (function () {
     const hasAnyScoredPlayer = playersComputed.some((p) => p.evaluatedWeeksCount > 0 || p.leaguePoints > 0);
 
     // 1. نجم الشهر: أعلى مجموع تقييم أسبوعي (> 0)
-    const maxEvalScore = Math.max(...playersComputed.map((p) => p.totalWeeklyEval));
+    const maxEvalScore = playersComputed.length > 0
+      ? Math.max(...playersComputed.map((p) => p.totalWeeklyEval))
+      : 0;
     const starWinners = maxEvalScore > 0
       ? playersComputed.filter((p) => p.totalWeeklyEval === maxEvalScore)
       : [];
@@ -541,7 +606,12 @@ window.KONOUZ_ENGINE = (function () {
       if (b.leaguePoints !== a.leaguePoints) return b.leaguePoints - a.leaguePoints;
       if (b.totalWeeklyEval !== a.totalWeeklyEval) return b.totalWeeklyEval - a.totalWeeklyEval;
       if (b.successfulRenewals !== a.successfulRenewals) return b.successfulRenewals - a.successfulRenewals;
-      return PLAYER_ORDER.indexOf(a.id) - PLAYER_ORDER.indexOf(b.id);
+      const ia = PLAYER_ORDER.indexOf(a.id);
+      const ib = PLAYER_ORDER.indexOf(b.id);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.name.localeCompare(b.name, 'ar');
     });
 
     let currentRank = 1;
@@ -770,6 +840,8 @@ window.KONOUZ_ENGINE = (function () {
     getOrCreateMonth,
     getLatestPublishedMonthKey,
     getSeasonStatusMeta,
+    resolvePlayerMeta,
+    createEmptyPlayerRecord,
     computeLeagueState,
     computePlayerHistory,
     getCalendarYearMonths
