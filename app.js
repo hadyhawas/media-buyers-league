@@ -1052,25 +1052,16 @@
     const loginView = document.getElementById('adminLoginView');
     const editorView = document.getElementById('adminEditorView');
     const sessionEl = document.getElementById('adminSessionUser');
-    const modeBanner = document.getElementById('adminModeBanner');
     const openBtn = document.getElementById('openAdminBtn');
     const errEl = document.getElementById('adminLoginError');
 
     if (errEl) errEl.style.display = 'none';
     if (openBtn) openBtn.classList.toggle('is-authenticated', Boolean(adminSessionUser));
 
-    if (modeBanner && SUPA.isConfigured) {
-      modeBanner.innerHTML = '<span>🛡️</span><span><strong>متصل بقاعدة بيانات Supabase المحمية:</strong> المسودات والملاحظات الخاصة تُحفظ في <code>seasons_private</code> لحساب هادي فقط، والنشر يحدّث <code>leaderboard_public</code> للجميع فورًا.</span>';
-    }
-
     if (adminSessionUser) {
       if (loginView) loginView.style.display = 'none';
       if (editorView) editorView.style.display = 'flex';
-      if (sessionEl) {
-        sessionEl.textContent = SUPA.isConfigured
-          ? `مسجّل الدخول عبر Supabase: ${adminSessionUser}`
-          : `مسجّل الدخول: ${adminSessionUser} (جلسة معاينة محلية)`;
-      }
+      if (sessionEl) sessionEl.textContent = `مسجّل الدخول: ${adminSessionUser}`;
       renderAdminBody();
     } else {
       if (editorView) editorView.style.display = 'none';
@@ -1576,15 +1567,14 @@
         if (submitBtn) submitBtn.disabled = true;
 
         try {
-          if (SUPA.isConfigured && SUPA.signIn) {
-            const res = await SUPA.signIn(email, password);
-            adminSessionUser = res.email;
-            const privMonths = await SUPA.loadPrivateMonths();
-            if (privMonths && Object.keys(privMonths).length > 0) {
-              draftStore.months = { ...draftStore.months, ...privMonths };
-            }
-          } else {
-            adminSessionUser = email;
+          if (!SUPA.isConfigured || !SUPA.signIn) {
+            throw new Error('تعذّر تسجيل الدخول حاليًا. يرجى المحاولة لاحقًا.');
+          }
+          const res = await SUPA.signIn(email, password);
+          adminSessionUser = res.email;
+          const privMonths = await SUPA.loadPrivateMonths();
+          if (privMonths && Object.keys(privMonths).length > 0) {
+            draftStore.months = { ...draftStore.months, ...privMonths };
           }
 
           if (passInput) {
@@ -1595,10 +1585,10 @@
           if (toggleBtn) toggleBtn.textContent = 'إظهار';
 
           syncAdminGateView();
-          showToast(`أهلًا ${adminSessionUser} — تم فتح لوحة التعديل.`);
+          showToast('تم تسجيل الدخول بنجاح.');
         } catch (err) {
           if (errEl) {
-            errEl.textContent = err.message || 'بيانات الدخول غير صحيحة أو الحساب غير مصرح له.';
+            errEl.textContent = err.message || 'بيانات الدخول غير صحيحة.';
             errEl.style.display = 'block';
           }
         } finally {

@@ -233,12 +233,12 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div><strong>دوري الميديا بايرز — فريق كنوز</strong> · نسخة معاينة أولية في Antigravity قبل اعتماد هادي والنقل إلى GitHub Pages.</div>
-      <div>الصفحة العامة خالية تمامًا من أسماء العملاء أو تواريخ العقود أو الملاحظات الخاصة.</div>
+      <div><strong>دوري الميديا بايرز — فريق كنوز</strong> · لوحة الصدارة الرسمية.</div>
+      <div>Premier League Media Buyers · Konouz</div>
     </div>
   </footer>
 
-  <!-- بوابة دخول الإدارة + لوحة التعديل (تُربط بخدمة حماية خارجية وقت النشر — لا توجد أي كلمات مرور في الكود) -->
+  <!-- بوابة دخول الإدارة + لوحة التعديل -->
   <div class="modal-backdrop" id="adminModalBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <!-- شاشة تسجيل دخول الأدمن -->
     <div class="admin-login-card" id="adminLoginView">
@@ -250,23 +250,15 @@
       </div>
 
       <form id="adminLoginForm" class="admin-login-body" novalidate>
-        <div class="admin-login-lock" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </div>
-        <p class="admin-login-lead">خاص بإدارة دوري الميديا بايرز لتعديل الدرجات الأسبوعية والتجديدات ونشر لوحة الصدارة.</p>
-
         <div class="login-field">
-          <label for="adminUsernameInput">البريد الإلكتروني للأدمن</label>
+          <label for="adminUsernameInput">البريد الإلكتروني</label>
           <input
             type="email"
             id="adminUsernameInput"
             name="email"
             class="admin-text-input"
             autocomplete="username"
-            placeholder="hady0mb@gmail.com"
+            placeholder="أدخل البريد الإلكتروني"
             required
           />
         </div>
@@ -280,7 +272,7 @@
               name="password"
               class="admin-text-input"
               autocomplete="current-password"
-              placeholder="أدخل كلمة المرور..."
+              placeholder="أدخل كلمة المرور"
               required
             />
             <button type="button" id="togglePasswordBtn" class="btn-toggle-pass" aria-label="إظهار أو إخفاء كلمة المرور">إظهار</button>
@@ -289,18 +281,11 @@
 
         <div class="login-error-msg" id="adminLoginError" role="alert" style="display:none;"></div>
 
-        <button type="submit" class="btn-publish admin-login-submit" id="adminLoginSubmitBtn">تسجيل الدخول إلى لوحة التعديل</button>
-
-        <div class="admin-security-note" id="adminSecurityNote">
-          <span>🔒</span>
-          <span>
-            <strong>حماية كاملة بدون أي كلمة مرور في الكود:</strong> عند تفعيل ربط Supabase يتم التحقق من الإيميل وكلمة المرور عبر Supabase Auth وسياسات RLS لحساب هادي فقط. وفي المعاينة المحلية الحالية يمكنك إدخال أي بريد وكلمة مرور لتجربة واجهة التعديل.
-          </span>
-        </div>
+        <button type="submit" class="btn-publish admin-login-submit" id="adminLoginSubmitBtn">تسجيل الدخول</button>
       </form>
     </div>
 
-    <!-- لوحة التعديل الكاملة (تظهر بعد تسجيل الدخول) -->
+    <!-- لوحة التعديل الكاملة (تظهر بعد التحقق من الدخول فقط) -->
     <div class="admin-modal" id="adminEditorView" style="display:none;">
       <div class="admin-header">
         <div class="admin-title-group">
@@ -311,14 +296,6 @@
           <button type="button" class="btn-logout-admin" id="adminLogoutBtn">تسجيل الخروج</button>
           <button type="button" class="btn-close-modal" data-close-admin="true" aria-label="إغلاق لوحة التحكم">✕</button>
         </div>
-      </div>
-
-      <div class="admin-demo-banner" id="adminModeBanner">
-        <span>🛡️</span>
-        <span>
-          <strong>وضع معاينة محلي (Antigravity Preview):</strong>
-          التعديلات تُحفظ محليًا للتجربة حتى يتم ربط مشروع Supabase. بعد ربط Supabase تُحفظ البيانات الخاصة في <code>seasons_private</code> وتُنشر نسخة الصدارة المنقّاة فقط في <code>leaderboard_public</code>.
-        </span>
       </div>
 
       <div class="admin-month-toolbar" id="adminMonthToolbar"></div>
