@@ -1,0 +1,2853 @@
+/* ==========================================================================
+   دوري الميديا بايرز | Premier League Media Buyers — فريق كنوز
+   نظام التصميم: بث Premier League × كروت الفايكينج المعتمدة من هادي
+   عربي RTL كامل · كاليندر مواسم شهري · رقصة فايكينج CSS/JS · WCAG AA · أهداف لمس ≥ 44px
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #12041d;
+  --bg-stadium: #190727;
+  --bg-surface: #210b33;
+  --bg-elevated: #2b1042;
+  --bg-broadcast: #37003c;
+  --bg-input: #160623;
+
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  --text-primary: #f8f6fc;
+  --text-secondary: #d4c4e2;
+  --text-muted: #ac96be;
+
+  --energy-pink: #ff2882;
+  --energy-cyan: #00e5ff;
+  --energy-green: #00ff85;
+
+  --gold-bright: #ffe58f;
+  --gold-core: #f5b731;
+  --gold-deep: #b87a10;
+  --gold-surface: rgba(245, 183, 49, 0.14);
+
+  --font-sans: 'Cairo', 'Tajawal', 'IBM Plex Sans Arabic', 'Segoe UI', 'Geeza Pro', system-ui, -apple-system, sans-serif;
+  --font-num: 'Outfit', 'Cairo', system-ui, sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --container-max: 1320px;
+  --shadow-card: 0 18px 44px rgba(6, 1, 14, 0.48);
+  --focus-ring: 0 0 0 3px #00e5ff, 0 0 0 5px rgba(18, 4, 29, 0.95);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 90% 50% at 85% -8%, rgba(255, 40, 130, 0.16), transparent 62%),
+    radial-gradient(ellipse 70% 45% at 10% 8%, rgba(0, 229, 255, 0.12), transparent 60%),
+    linear-gradient(180deg, #1b062c 0%, #12041d 32%, #140520 100%);
+  color: var(--text-primary);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.num,
+.ltr-iso {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ===========================
+   الشريط العلوي (Broadcast Header)
+   =========================== */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(24, 6, 38, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.top-bar::after {
+  content: '';
+  display: block;
+  height: 2px;
+  background: linear-gradient(90deg, var(--energy-cyan) 0%, var(--energy-pink) 50%, var(--energy-green) 100%);
+  opacity: 0.9;
+}
+
+.top-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 68px;
+  padding: 10px 0;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--text-primary);
+  min-height: 44px;
+  min-width: 0;
+}
+
+.brand-emblem {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #37003c 0%, #5a0b62 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 1rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-admin-subtle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.btn-admin-subtle:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-admin-subtle.is-authenticated {
+  border-color: rgba(0, 255, 133, 0.42);
+  color: #a7ffd4;
+}
+
+.draft-dot {
+  display: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--energy-green);
+  box-shadow: 0 0 0 2px #1b062c;
+}
+
+.draft-dot.visible {
+  display: inline-block;
+}
+
+/* ===========================
+   شريط اختيار الشهر والسنة الدائم فوق الداشبورد + كاليندر المواسم
+   =========================== */
+.season-control-bar {
+  background: linear-gradient(180deg, rgba(43, 12, 66, 0.94) 0%, rgba(25, 7, 39, 0.95) 100%);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 12px 0;
+}
+
+.season-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.season-switcher-group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.month-nav-btn {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 900;
+  display: inline-grid;
+  place-items: center;
+  transition: background-color 0.16s ease;
+}
+
+.month-nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.month-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.active-month-display {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(15, 4, 24, 0.78);
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  min-width: 0;
+}
+
+.active-month-name {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.status-pill.status-published {
+  background: rgba(0, 255, 133, 0.15);
+  border: 1px solid rgba(0, 255, 133, 0.45);
+  color: #9effcc;
+}
+
+.status-pill.status-awaiting {
+  background: rgba(245, 183, 49, 0.15);
+  border: 1px solid rgba(245, 183, 49, 0.45);
+  color: var(--gold-bright);
+}
+
+.status-pill.status-upcoming {
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #a8f5ff;
+}
+
+.launch-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 40, 130, 0.2);
+  border: 1px solid rgba(255, 40, 130, 0.5);
+  color: #ffadd0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.season-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.season-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.season-action-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.season-action-btn.is-active {
+  background: linear-gradient(135deg, #37003c 0%, #5e0b6a 100%);
+  border-color: var(--energy-cyan);
+  color: #ffffff;
+}
+
+/* شريط الشهور السريع */
+.quick-months-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.quick-months-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-month-pill {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 4, 24, 0.6);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-month-pill:hover {
+  color: #ffffff;
+  border-color: var(--border-strong);
+}
+
+.quick-month-pill.is-selected {
+  background: linear-gradient(135deg, rgba(255, 40, 130, 0.28), rgba(55, 0, 60, 0.92));
+  border-color: var(--energy-pink);
+  color: #ffffff;
+}
+
+.quick-month-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.quick-month-dot.published { background: var(--energy-green); }
+.quick-month-dot.awaiting { background: var(--gold-core); }
+.quick-month-dot.upcoming { background: var(--energy-cyan); }
+
+/* لوحة الكاليندر القابلة للفتح (بالسنين والشهور) */
+.calendar-drawer {
+  display: none;
+  margin-top: 14px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: rgba(15, 4, 24, 0.92);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.calendar-drawer.is-open {
+  display: block;
+}
+
+.calendar-drawer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.year-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.year-tab-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-num);
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.year-tab-btn.is-active {
+  background: var(--energy-pink);
+  border-color: var(--energy-pink);
+  color: #ffffff;
+}
+
+.calendar-months-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.cal-month-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 15px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  text-align: right;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.cal-month-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.cal-month-card.is-selected {
+  border-color: var(--energy-cyan);
+  box-shadow: 0 0 0 1px var(--energy-cyan);
+}
+
+.cal-month-card.is-published {
+  background: linear-gradient(160deg, rgba(245, 183, 49, 0.12) 0%, var(--bg-surface) 70%);
+  border-color: rgba(245, 183, 49, 0.4);
+}
+
+.cal-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cal-card-name {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.cal-champ-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.cal-avatar-stack {
+  display: flex;
+  align-items: center;
+}
+
+.cal-avatar-stack img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid var(--gold-core);
+  background: #12041d;
+}
+
+.cal-avatar-stack img + img {
+  margin-inline-start: -8px;
+}
+
+.cal-champ-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.cal-champ-names {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.cal-champ-pts {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.cal-empty-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ===========================
+   1. قسم الهيرو — تنسيق خفيف ونضيف + شريط أفقي واحد لبطاقات الأرقام الأربعة
+   =========================== */
+.hero {
+  position: relative;
+  padding: 22px 0 20px;
+  overflow: hidden;
+}
+
+.hero-shell {
+  position: relative;
+  background: linear-gradient(145deg, rgba(55, 0, 60, 0.88) 0%, rgba(30, 9, 47, 0.94) 62%, rgba(22, 6, 36, 0.96) 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 26px 30px 24px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.hero-shell::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -8%;
+  top: -45%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(255, 40, 130, 0.18) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.hero-shell::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -6%;
+  bottom: -55%;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.13) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.hero-top-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 28px;
+}
+
+.hero-copy-col {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.hero-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.season-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.11);
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  color: #a8f5ff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.team-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.hero-en-subtitle {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-num);
+  font-size: clamp(0.78rem, 1.2vw, 0.92rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--energy-cyan);
+  line-height: 1.25;
+}
+
+.hero-desc {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  max-width: 66ch;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-primary-broadcast {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: none;
+  background: #ffffff;
+  color: #210733;
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.btn-primary-broadcast:hover {
+  transform: translateY(-1px);
+  background: var(--energy-green);
+}
+
+.btn-secondary-broadcast {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-secondary-broadcast:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* صف أفقي واحد متناسق لبطاقات الأرقام الأربعة أسفل العنوان */
+.hero-kpi-grid {
+  position: relative;
+  z-index: 2;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpi-tile {
+  background: rgba(15, 4, 25, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-tile::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--tile-accent, var(--energy-cyan));
+}
+
+.kpi-tile.kpi-gold {
+  --tile-accent: var(--gold-core);
+  background: linear-gradient(135deg, rgba(245, 183, 49, 0.13) 0%, rgba(15, 4, 25, 0.68) 100%);
+  border-color: rgba(245, 183, 49, 0.32);
+}
+
+.kpi-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.kpi-value {
+  font-size: 1.82rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.kpi-tile.kpi-gold .kpi-value {
+  color: var(--gold-bright);
+}
+
+.kpi-foot {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* تنبيه حالة الشهر الفارغ (نوفمبر / ديسمبر / 2027) */
+.month-empty-banner {
+  position: relative;
+  z-index: 2;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(245, 183, 49, 0.1);
+  border: 1px solid rgba(245, 183, 49, 0.36);
+  color: #fff2c6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* ===========================
+   عناوين الأقسام الموحدة
+   =========================== */
+.league-section {
+  padding: 32px 0;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-num);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--energy-pink);
+  margin-bottom: 4px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: clamp(1.42rem, 2.5vw, 1.98rem);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.28;
+}
+
+.section-subtitle {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.93rem;
+}
+
+/* ===========================
+   2. منصة التتويج وبطاقات الفايكينج المعتمدة (5 أعمدة متوازنة على الديسكتوب)
+   =========================== */
+.edition-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(15, 4, 24, 0.8);
+  border: 1px solid var(--border-strong);
+}
+
+.edition-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 800;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.edition-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.edition-btn.is-active {
+  background: linear-gradient(135deg, #37003c 0%, #580b63 100%);
+  border-color: rgba(255, 40, 130, 0.55);
+  color: #ffffff;
+}
+
+.edition-btn.is-active.week-mode {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+.edition-btn.is-active.gold-mode {
+  background: linear-gradient(135deg, #f5b731 0%, #d97706 100%);
+  border-color: #ffe58f;
+  color: #1c0f02;
+}
+
+.approved-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px 16px;
+  align-items: stretch;
+  padding-top: 18px;
+}
+
+.viking-showcase-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--player-color, #00e5ff) 48%, rgba(255, 255, 255, 0.14));
+  border-radius: 22px;
+  background: linear-gradient(180deg, #1b072b 0%, #11031c 100%);
+  overflow: visible;
+  text-align: right;
+  box-shadow: 0 18px 38px rgba(4, 0, 12, 0.56);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.viking-showcase-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+}
+
+.viking-showcase-card.is-star-edition {
+  border-color: var(--gold-core);
+  box-shadow:
+    0 0 0 1px rgba(255, 229, 143, 0.4),
+    0 20px 44px rgba(245, 183, 49, 0.24),
+    0 16px 34px rgba(0, 0, 0, 0.65);
+}
+
+.viking-showcase-card.is-selected {
+  box-shadow:
+    0 0 0 2.5px var(--energy-cyan),
+    0 20px 44px rgba(0, 229, 255, 0.25);
+}
+
+/* التاج الذهبي في قمة إطار الكارت نفسه (مش على رأس الشخصية) */
+.card-frame-crown {
+  display: none;
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  filter: drop-shadow(0 6px 14px rgba(245, 183, 49, 0.72));
+  pointer-events: none;
+}
+
+.viking-showcase-card.is-star-edition .card-frame-crown,
+.profile-card-wrap.is-star-edition .card-frame-crown {
+  display: grid;
+  place-items: center;
+}
+
+.card-inner-clip {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* شريط الرتبة والإصدار فوق صورة الكارت */
+.card-plinth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgba(12, 3, 20, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.viking-showcase-card.is-star-edition .card-plinth-top {
+  background: linear-gradient(90deg, rgba(245, 183, 49, 0.24), rgba(28, 12, 3, 0.94));
+  border-bottom-color: rgba(245, 183, 49, 0.35);
+}
+
+.card-rank-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.viking-showcase-card.is-star-edition .card-rank-tag {
+  background: linear-gradient(135deg, #ffe58f, #f5b731);
+  color: #1c0f02;
+}
+
+.card-edition-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.viking-showcase-card.is-star-edition .card-edition-tag {
+  color: var(--gold-bright);
+}
+
+/* إطار الصورة الكاملة لجسم الشخصية + شريط الاسم الذهبي (مقاس 9:16 موحّد 100% بدون أي أرقام فوق الصورة) */
+.approved-card-art-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 15.6;
+  background: #0d0316;
+  overflow: hidden;
+  display: block;
+}
+
+.approved-card-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transition: transform 0.3s ease;
+}
+
+.viking-showcase-card:hover .approved-card-art-img {
+  transform: scale(1.025);
+}
+
+/* شريط البيانات الشهرية الديناميكية أسفل الصورة الثابتة (OVR · MB · النقاط · الألقاب · الست إحصائيات) */
+.card-live-strip {
+  padding: 12px 12px 13px;
+  background: linear-gradient(180deg, rgba(24, 7, 38, 0.98) 0%, #13041f 100%);
+  border-top: 1.5px solid color-mix(in srgb, var(--player-color, #ffffff) 40%, rgba(255, 255, 255, 0.14));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.viking-showcase-card.is-star-edition .card-live-strip {
+  border-top-color: rgba(245, 183, 49, 0.55);
+  background: linear-gradient(180deg, #271306 0%, #14051f 100%);
+}
+
+.card-live-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.card-live-identity {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.card-ovr-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid color-mix(in srgb, var(--player-color, #00e5ff) 55%, rgba(255, 255, 255, 0.15));
+  font-family: var(--font-num);
+  direction: ltr;
+  flex-shrink: 0;
+}
+
+.viking-showcase-card.is-star-edition .card-ovr-pill {
+  background: rgba(245, 183, 49, 0.2);
+  border-color: rgba(255, 229, 143, 0.65);
+}
+
+.card-ovr-pill strong {
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: #ffe58f;
+}
+
+.card-ovr-pill span {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.card-live-name {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-live-pts {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--energy-cyan);
+  white-space: nowrap;
+}
+
+.viking-showcase-card.is-star-edition .card-live-pts {
+  color: var(--gold-bright);
+}
+
+.card-live-titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 24px;
+}
+
+.card-live-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.mini-stat-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.055);
+  font-family: var(--font-num);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.mini-stat-chip span {
+  color: var(--text-muted);
+}
+
+.mini-stat-chip strong {
+  color: #ffffff;
+}
+
+.mini-stat-chip strong.high { color: var(--energy-green); }
+.mini-stat-chip strong.low { color: #ffb86c; }
+
+.card-live-cta {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--energy-cyan);
+}
+
+.title-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 800;
+}
+
+.title-badge.tier-gold {
+  background: linear-gradient(135deg, rgba(245, 183, 49, 0.28), rgba(184, 122, 16, 0.34));
+  border: 1px solid rgba(255, 229, 143, 0.65);
+  color: var(--gold-bright);
+}
+
+.title-badge.tier-cyan {
+  background: rgba(0, 229, 255, 0.15);
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  color: #a8f5ff;
+}
+
+.title-badge.tier-legend {
+  background: rgba(255, 40, 130, 0.18);
+  border: 1px solid rgba(255, 40, 130, 0.55);
+  color: #ffadd0;
+}
+
+.title-badge.tier-mythic {
+  background: linear-gradient(135deg, #f5b731, #ff2882);
+  border: 1px solid #ffe58f;
+  color: #ffffff;
+}
+
+.title-badge.tier-neutral {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-muted);
+}
+
+/* ===========================
+   مسرح الاحتفالات المفرغة لبطل الشهر فوق لوحة الصدارة (بدون خلفية وبمقاسات الشخصيات الحقيقية)
+   =========================== */
+.dance-stage-card {
+  position: relative;
+  margin-bottom: 22px;
+  padding: 20px 24px 18px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse 68% 72% at 50% 82%, rgba(245, 183, 49, 0.16), transparent 68%),
+    radial-gradient(ellipse 46% 58% at 18% 92%, rgba(255, 40, 130, 0.13), transparent 66%),
+    radial-gradient(ellipse 46% 58% at 82% 92%, rgba(0, 229, 255, 0.12), transparent 66%),
+    var(--bg-canvas);
+  border: 1px solid rgba(245, 183, 49, 0.34);
+  box-shadow: 0 18px 46px rgba(4, 0, 12, 0.48);
+  overflow: hidden;
+}
+
+.dance-stage-header {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.dance-stage-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.06rem;
+  font-weight: 900;
+  color: var(--gold-bright);
+}
+
+.dance-stage-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.dancers-row {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px 38px;
+  padding: 6px 8px 6px;
+}
+
+.dancer-pod {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.celebration-figure-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* خط إضاءة خفيف على أرضية الموقع أسفل الشخصية المفرغة */
+}
+
+.celebration-figure-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--player-glow, rgba(245, 183, 49, 0.42)) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.celebration-transparent-img {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  height: 290px;
+  display: block;
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+}
+
+/* المقاسات النسبية المعتمدة من هادي (معايرة دقيقة حسب مساحة الشخصية المرئية داخل كل ملف مفرغ):
+   عمر ومصطفى طوال · مجدي متوسط وأضخم وأطول شوية من منى · منى وعلي قصيرين */
+.dancer-pod.size-omar .celebration-transparent-img {
+  height: 300px;
+  margin-top: -22px;
+  margin-bottom: -4px;
+}
+
+.dancer-pod.size-mostafa .celebration-transparent-img {
+  height: 344px;
+  margin-top: -54px;
+  margin-bottom: -10px;
+}
+
+.dancer-pod.size-magdy .celebration-transparent-img {
+  height: 342px;
+  margin-top: -66px;
+  margin-bottom: -24px;
+}
+
+.dancer-pod.size-mona .celebration-transparent-img {
+  height: 304px;
+  margin-top: -54px;
+  margin-bottom: -28px;
+}
+
+.dancer-pod.size-ali .celebration-transparent-img {
+  height: 236px;
+  margin-top: -18px;
+  margin-bottom: -6px;
+}
+
+.dancer-meta {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.dancer-name {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.dancer-desc {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.dancer-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(245, 183, 49, 0.16);
+  border: 1px solid rgba(255, 229, 143, 0.48);
+  color: var(--gold-bright);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.dance-empty-state {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 20px 10px;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+/* ===========================
+   3. جدول الترتيب بأسلوب البث التلفزيوني
+   =========================== */
+.broadcast-table-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.broadcast-table-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: linear-gradient(90deg, var(--bg-broadcast) 0%, #2a0a3d 100%);
+  border-bottom: 2px solid var(--energy-pink);
+}
+
+.broadcast-table-title {
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.broadcast-formula-note {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 780px;
+}
+
+.standings-table th {
+  text-align: right;
+  padding: 14px 16px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  background: rgba(13, 3, 21, 0.55);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.standings-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  vertical-align: middle;
+}
+
+.standings-row {
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.standings-row:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.standings-row.is-selected {
+  background: rgba(0, 229, 255, 0.09);
+}
+
+.standings-row.is-champion {
+  background: linear-gradient(90deg, rgba(245, 183, 49, 0.09) 0%, transparent 70%);
+}
+
+.rank-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rank-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-num);
+  font-weight: 900;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+}
+
+.rank-num.rank-1 {
+  background: linear-gradient(135deg, #ffe58f 0%, #f5b731 65%, #c88714 100%);
+  color: #1c1002;
+  box-shadow: 0 4px 14px rgba(245, 183, 49, 0.35);
+}
+
+.rank-tied {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.player-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-mini-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid var(--player-color);
+  flex-shrink: 0;
+  background: #12041d;
+}
+
+.player-cell-name {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: #ffffff;
+}
+
+.player-cell-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.form-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  line-height: 1.15;
+}
+
+.form-pill small {
+  font-size: 0.64rem;
+  opacity: 0.85;
+  font-weight: 700;
+}
+
+.form-pill strong {
+  font-family: var(--font-num);
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.form-pill.tier-none { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.1); color: var(--text-muted); }
+.form-pill.tier-elite { background: rgba(0, 255, 133, 0.16); border-color: rgba(0, 255, 133, 0.45); color: #9effcc; }
+.form-pill.tier-strong { background: rgba(0, 229, 255, 0.14); border-color: rgba(0, 229, 255, 0.4); color: #a6f4ff; }
+.form-pill.tier-solid { background: rgba(245, 183, 49, 0.14); border-color: rgba(245, 183, 49, 0.4); color: #ffe399; }
+.form-pill.tier-low { background: rgba(255, 40, 130, 0.14); border-color: rgba(255, 40, 130, 0.4); color: #ffb3d3; }
+
+.points-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-family: var(--font-num);
+  font-size: 1.15rem;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.standings-row.is-champion .points-badge {
+  background: var(--gold-surface);
+  border: 1px solid rgba(245, 183, 49, 0.55);
+  color: var(--gold-bright);
+}
+
+.eval-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+/* ===========================
+   4. ملف وتحليل اللاعب + تاريخه عبر الشهور
+   =========================== */
+.player-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.player-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 14px 6px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  font-weight: 800;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.player-tab-btn:hover {
+  background: var(--bg-elevated);
+  color: #ffffff;
+}
+
+.player-tab-btn.is-active {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--player-color) 28%, #210b33), #210b33);
+  border-color: var(--player-color);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+.player-tab-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.5px solid var(--player-color);
+}
+
+.profile-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.profile-hero {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-card-wrap {
+  position: relative;
+  padding-top: 12px;
+}
+
+.profile-card-frame {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid var(--player-color);
+  box-shadow: 0 18px 40px var(--player-glow, rgba(0, 0, 0, 0.45));
+  background: #0d0316;
+  aspect-ratio: 9 / 15.6;
+}
+
+.profile-card-wrap.is-star-edition .profile-card-frame {
+  border-color: var(--gold-core);
+  box-shadow: 0 18px 44px rgba(245, 183, 49, 0.28);
+}
+
+.profile-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.profile-edition-toggle {
+  margin-top: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.profile-edition-toggle button {
+  flex: 1;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(15, 4, 24, 0.78);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.profile-edition-toggle button.is-active {
+  background: var(--player-color);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.profile-edition-toggle button.is-active.champ-btn {
+  background: linear-gradient(135deg, #f5b731, #d97706);
+  color: #1c0f02;
+}
+
+.profile-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.profile-name {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.profile-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: rgba(11, 3, 19, 0.8);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+.profile-archetype {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--player-light);
+  margin: 0 0 16px;
+}
+
+.profile-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metric-box {
+  background: rgba(15, 4, 24, 0.72);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.metric-box-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.metric-box-val {
+  margin-top: 4px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.metric-box-sub {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.profile-body-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+}
+
+.sub-card {
+  background: rgba(15, 4, 24, 0.56);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.sub-card-title {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.criteria-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.criterion-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.criterion-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.criterion-label-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.criterion-code {
+  font-family: var(--font-num);
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--energy-cyan);
+}
+
+.criterion-score-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+}
+
+.criterion-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.criterion-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--player-color), var(--energy-cyan));
+  transition: width 0.35s ease;
+}
+
+.criterion-weeks-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.profile-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.insight-box {
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+}
+
+.insight-box.strength {
+  background: rgba(0, 255, 133, 0.08);
+  border-color: rgba(0, 255, 133, 0.32);
+}
+
+.insight-box.focus {
+  background: rgba(255, 40, 130, 0.08);
+  border-color: rgba(255, 40, 130, 0.32);
+}
+
+.insight-tag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.insight-box.strength .insight-tag { color: var(--energy-green); }
+.insight-box.focus .insight-tag { color: #ff8bc0; }
+
+.insight-main {
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.insight-detail {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.golden-boot-bar-wrap {
+  margin: 12px 0 8px;
+}
+
+.golden-boot-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: visible;
+}
+
+.golden-boot-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--energy-cyan), var(--energy-green));
+  transition: width 0.35s ease;
+}
+
+.golden-boot-threshold {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  inset-inline-start: 75%;
+  width: 2px;
+  background: var(--gold-bright);
+}
+
+.golden-boot-threshold-label {
+  position: absolute;
+  top: -22px;
+  inset-inline-start: 75%;
+  transform: translateX(50%);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.chart-svg-wrap {
+  width: 100%;
+  min-height: 175px;
+}
+
+.chart-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* تاريخ اللاعب وألقابه عبر الشهور */
+.history-card {
+  margin-top: 22px;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.history-month-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.035);
+  text-align: right;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.history-month-item:hover {
+  border-color: var(--energy-cyan);
+  background: rgba(0, 229, 255, 0.07);
+}
+
+.history-month-item.is-current {
+  border-color: var(--gold-core);
+  background: rgba(245, 183, 49, 0.09);
+}
+
+/* ===========================
+   5. نجوم الجولات الأسبوعية
+   =========================== */
+.rounds-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.round-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.round-card.is-evaluated {
+  border-color: color-mix(in srgb, var(--round-color, #00e5ff) 50%, rgba(255, 255, 255, 0.14));
+}
+
+.round-card.is-highest {
+  border-color: rgba(245, 183, 49, 0.65);
+  background: linear-gradient(165deg, rgba(245, 183, 49, 0.11) 0%, var(--bg-surface) 65%);
+}
+
+.round-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.round-badge {
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+}
+
+.round-peak-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.round-week-card-wrap {
+  width: 100%;
+  aspect-ratio: 9 / 15.6;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--round-color, #00e5ff) 60%, rgba(255, 229, 143, 0.35));
+  background: #0d0316;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.round-week-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.round-winner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.round-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 2px solid var(--round-color, var(--gold-core));
+  flex-shrink: 0;
+  background: #12041d;
+}
+
+.round-score {
+  font-family: var(--font-num);
+  font-size: 1.72rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.round-score span {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.round-winner-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.round-empty {
+  padding: 14px 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* ===========================
+   6. دولاب الألقاب (Trophy Cabinet)
+   =========================== */
+.trophies-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.trophy-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trophy-card.is-claimed {
+  background: linear-gradient(170deg, rgba(245, 183, 49, 0.16) 0%, #241232 62%, #190727 100%);
+  border-color: rgba(245, 183, 49, 0.65);
+  box-shadow: 0 14px 34px rgba(245, 183, 49, 0.12);
+}
+
+.trophy-icon-wrap {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+}
+
+.trophy-card.is-claimed .trophy-icon-wrap {
+  background: linear-gradient(135deg, rgba(255, 229, 143, 0.25), rgba(245, 183, 49, 0.18));
+  border-color: rgba(255, 229, 143, 0.6);
+  color: var(--gold-bright);
+}
+
+.trophy-status {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.trophy-status.claimed {
+  background: var(--gold-surface);
+  color: var(--gold-bright);
+  border: 1px solid rgba(245, 183, 49, 0.5);
+}
+
+.trophy-status.open {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.trophy-name {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.trophy-en {
+  font-family: var(--font-num);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.trophy-cond {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.trophy-winners-wrap {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trophy-winner-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.trophy-winner-chip img {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1.5px solid var(--gold-core);
+}
+
+.trophy-metric {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* ===========================
+   التذييل
+   =========================== */
+.site-footer {
+  margin-top: 32px;
+  padding: 28px 0 42px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* ===========================
+   لوحة تحكم هادي (Admin Studio Modal — متعدد الشهور)
+   =========================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(8, 2, 14, 0.84);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.is-open {
+  display: flex;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 450px;
+  background: #1a0728;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+.admin-login-body {
+  padding: 24px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.admin-login-lock {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(255, 40, 130, 0.2), rgba(55, 0, 60, 0.9));
+  border: 1px solid rgba(255, 40, 130, 0.45);
+  color: #ffb3d3;
+}
+
+.admin-login-lead {
+  margin: 0;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-field label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.password-field-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-toggle-pass {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.btn-toggle-pass:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.login-error-msg {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 40, 130, 0.14);
+  border: 1px solid rgba(255, 40, 130, 0.45);
+  color: #ffc2dc;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.admin-login-submit {
+  width: 100%;
+  min-height: 46px;
+  font-size: 0.95rem;
+}
+
+.admin-security-note {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  color: #c7f6ff;
+  font-size: 0.77rem;
+  line-height: 1.55;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-session-sub {
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--energy-green);
+  font-weight: 700;
+}
+
+.btn-logout-admin {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 40, 130, 0.45);
+  background: rgba(255, 40, 130, 0.12);
+  color: #ffb8d6;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.btn-logout-admin:hover {
+  background: rgba(255, 40, 130, 0.22);
+  color: #ffffff;
+}
+
+.admin-modal {
+  width: 100%;
+  max-width: 1100px;
+  max-height: 92vh;
+  background: #1a0728;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  background: linear-gradient(90deg, var(--bg-broadcast), #250938);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.admin-title-group h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.admin-demo-banner {
+  margin: 12px 24px 0;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #cef8ff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.admin-month-toolbar {
+  margin: 12px 24px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(15, 4, 24, 0.72);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-month-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-select {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.admin-tab-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.admin-tab-btn:hover { color: #ffffff; }
+.admin-tab-btn.is-active {
+  color: #ffffff;
+  border-bottom-color: var(--energy-pink);
+}
+
+.admin-body {
+  padding: 18px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.week-selector-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.week-pill-btn {
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+.week-pill-btn.is-active {
+  background: var(--energy-pink);
+  border-color: var(--energy-pink);
+  color: #ffffff;
+}
+
+.admin-score-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.admin-score-table th,
+.admin-score-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.admin-score-table th:first-child,
+.admin-score-table td:first-child {
+  text-align: right;
+}
+
+.admin-num-input {
+  width: 60px;
+  min-height: 44px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: #ffffff;
+  font-family: var(--font-num);
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.admin-num-input:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.admin-text-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggle-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--energy-green);
+}
+
+.private-shield-box {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(255, 40, 130, 0.08);
+  border: 1px dashed rgba(255, 40, 130, 0.45);
+}
+
+.private-shield-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #ff99c6;
+  margin-bottom: 10px;
+}
+
+.admin-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  background: #140520;
+  border-top: 1px solid var(--border-strong);
+}
+
+.admin-status-text {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.admin-status-text.has-changes {
+  color: var(--gold-bright);
+}
+
+.admin-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-ghost {
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+
+.btn-publish {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #00ff85 0%, #00c46a 100%);
+  color: #0b1f14;
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+
+.btn-publish:hover { filter: brightness(1.06); }
+
+.btn-close-modal {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+/* إشعار Toast — أسفل الشريط العلوي مباشرة بدون تغطية الروابط أو ذيل الأدمن */
+.toast {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translate(-50%, -14px);
+  z-index: 180;
+  max-width: min(92vw, 560px);
+  padding: 13px 20px;
+  border-radius: 14px;
+  background: #0d2b1f;
+  border: 1px solid var(--energy-green);
+  color: #dcffec;
+  font-weight: 800;
+  font-size: 0.88rem;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.58);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ===========================
+   التجاوب الكامل (ديسكتوب / تابلت / موبايل)
+   =========================== */
+@media (max-width: 1180px) {
+  .approved-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .trophies-grid {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+
+  .rounds-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .nav-links {
+    display: none;
+  }
+
+  .approved-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .profile-card-col {
+    max-width: 240px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .profile-header-top {
+    justify-content: center;
+  }
+
+  .profile-metrics-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-body-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .btn-admin-subtle {
+    padding: 0 10px;
+    font-size: 0.76rem;
+  }
+
+  .hero-shell {
+    padding: 22px 16px;
+    border-radius: 20px;
+  }
+
+  .hero-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .approved-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rounds-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .insight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-panel {
+    padding: 18px 14px;
+  }
+
+  .dance-stage-card {
+    padding: 18px 14px;
+  }
+
+  .dancers-row {
+    gap: 14px 16px;
+    padding-top: 30px;
+  }
+
+  .dancer-pod.size-omar .celebration-transparent-img { height: 224px; margin-top: -12px; }
+  .dancer-pod.size-mostafa .celebration-transparent-img { height: 256px; margin-top: -26px; }
+  .dancer-pod.size-magdy .celebration-transparent-img { height: 252px; margin-top: -24px; margin-bottom: -18px; }
+  .dancer-pod.size-mona .celebration-transparent-img { height: 224px; margin-top: -24px; margin-bottom: -20px; }
+  .dancer-pod.size-ali .celebration-transparent-img { height: 176px; margin-top: -10px; }
+
+  .admin-header,
+  .admin-body,
+  .admin-footer {
+    padding-inline: 14px;
+  }
+
+  .admin-demo-banner,
+  .admin-month-toolbar {
+    margin-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
