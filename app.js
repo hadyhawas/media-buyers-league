@@ -1714,11 +1714,23 @@
             throw new Error('تعذّر تسجيل الدخول حاليًا. يرجى المحاولة لاحقًا.');
           }
           const res = await SUPA.signIn(email, password);
-          adminSessionUser = res.email;
-          const privMonths = await SUPA.loadPrivateMonths();
-          if (privMonths && Object.keys(privMonths).length > 0) {
-            draftStore.months = { ...draftStore.months, ...privMonths };
+          let privMonths = null;
+          try {
+            privMonths = await SUPA.loadPrivateMonths();
+          } catch (privErr) {
+            if (SUPA.signOut) {
+              try { await SUPA.signOut(); } catch (_err) { /* ignore */ }
+            }
+            adminSessionUser = null;
+            throw privErr;
           }
+          adminSessionUser = res.email;
+          draftStore.months = {
+            ...ENGINE.deepClone(publishedStore.months),
+            ...draftStore.months,
+            ...(privMonths || {})
+          };
+          saveStore(STORAGE_KEYS.draft, draftStore);
 
           if (passInput) {
             passInput.value = '';
@@ -1843,6 +1855,7 @@
       const pubMonths = await SUPA.loadPublicMonths();
       if (pubMonths && Object.keys(pubMonths).length > 0) {
         publishedStore.months = { ...publishedStore.months, ...pubMonths };
+        saveStore(STORAGE_KEYS.published, publishedStore);
         if (!new URLSearchParams(window.location.search).get('month')) {
           activeMonthKey = ENGINE.getLatestPublishedMonthKey(publishedStore);
         }
@@ -1850,12 +1863,20 @@
       }
       const session = await SUPA.getSession();
       if (session && session.user && session.user.email) {
-        adminSessionUser = session.user.email;
-        const privMonths = await SUPA.loadPrivateMonths();
-        if (privMonths && Object.keys(privMonths).length > 0) {
-          draftStore.months = { ...draftStore.months, ...privMonths };
+        try {
+          const privMonths = await SUPA.loadPrivateMonths();
+          adminSessionUser = session.user.email;
+          draftStore.months = {
+            ...ENGINE.deepClone(publishedStore.months),
+            ...draftStore.months,
+            ...(privMonths || {})
+          };
+          saveStore(STORAGE_KEYS.draft, draftStore);
+          syncAdminGateView();
+        } catch (_privErr) {
+          adminSessionUser = null;
+          syncAdminGateView();
         }
-        syncAdminGateView();
       }
     } catch (_err) {
       // في حالة انقطاع الشبكة يعمل الموقع بالبيانات المحملة بسلاسة

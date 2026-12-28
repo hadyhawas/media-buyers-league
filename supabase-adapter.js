@@ -1,34 +1,75 @@
 /**
- * محوّل الربط مع Supabase — دوري الميديا بايرز (فريق كنوز)
+ * محوّل البيانات والدخول — دوري الميديا بايرز (فريق كنوز)
  *
- * - القراءة العامة: تقرأ من جدول leaderboard_public فقط (بدون تسجيل دخول، وخالية تمامًا من الملاحظات الخاصة).
- * - لوحة الإدارة: تسجيل دخول حقيقي عبر Supabase Auth بالإيميل وكلمة المرور، محصور بسياسات RLS بحساب هادي فقط.
- * - الكتابة والمسودات الخاصة: في جدول seasons_private المحمي بـ RLS لحساب hady0mb@gmail.com فقط.
- * - إذا لم تُضف إعدادات Supabase بعد، يعود المحوّل تلقائيًا لوضع المعاينة المحلية بدون أي أخطاء.
+ * - القراءة العامة: تقرأ من جدول leaderboard_public فقط (بدون تسجيل دخول، وخالية من الملاحظات الخاصة).
+ * - لوحة الإدارة: تسجيل دخول حقيقي بالبريد الإلكتروني وكلمة المرور مع تحقق صلاحيات الأدمن عبر الخادم.
+ * - الكتابة والمسودات الخاصة: في جدول seasons_private المحمي بصلاحيات قاعدة البيانات للأدمن فقط.
  */
 window.KONOUZ_SUPABASE = (function () {
   'use strict';
 
   const cfg = window.KONOUZ_SUPABASE_CONFIG || {};
-  const isConfigured = Boolean(cfg.url && cfg.anonKey && window.supabase && typeof window.supabase.createClient === 'function');
+  const isConfigured = Boolean(
+    cfg.url &&
+    cfg.anonKey &&
+    window.supabase &&
+    typeof window.supabase.createClient === 'function'
+  );
   const client = isConfigured ? window.supabase.createClient(cfg.url, cfg.anonKey) : null;
+
+  function stripPrivateFromSeason(season) {
+    if (!season || typeof season !== 'object') return season;
+    const copy = JSON.parse(JSON.stringify(season));
+    if (Array.isArray(copy.players)) {
+      copy.players = copy.players.map((p) => {
+        if (!p || typeof p !== 'object') return p;
+        const { privateNotes, ...publicFields } = p;
+        return publicFields;
+      });
+    }
+    return copy;
+  }
+
+  async function checkIsAdmin() {
+    if (!client) return false;
+    const { data, error } = await client.rpc('is_konouz_admin');
+    return Boolean(!error && data === true);
+  }
 
   async function getSession() {
     if (!client) return null;
     const { data, error } = await client.auth.getSession();
-    if (error) return null;
-    return data && data.session ? data.session : null;
+    if (error || !data || !data.session) return null;
+    const isAdmin = await checkIsAdmin();
+    if (!isAdmin) {
+      try { await client.auth.signOut(); } catch (_err) { /* ignore */ }
+      return null;
+    }
+    return data.session;
   }
 
   async function signIn(email, password) {
     if (!client) {
-      return { mode: 'local', email };
+      throw new Error('تعذّر تسجيل الدخول حاليًا.');
     }
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) {
-      throw new Error(error.message || 'تعذّر تسجيل الدخول. تأكد من البريد الإلكتروني وكلمة المرور.');
+      const msg = String(error.message || '');
+      if (/invalid login credentials/i.test(msg)) {
+        throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+      }
+      throw new Error(msg || 'تعذّر تسجيل الدخول. تأكد من البريد الإلكتروني وكلمة المرور.');
     }
-    return { mode: 'supabase', email: data.user ? data.user.email : email, session: data.session };
+    const isAdmin = await checkIsAdmin();
+    if (!isAdmin) {
+      try { await client.auth.signOut(); } catch (_err) { /* ignore */ }
+      throw new Error('هذا الحساب غير مصرّح له بالدخول إلى لوحة الإدارة.');
+    }
+    return {
+      mode: 'remote',
+      email: data && data.user ? data.user.email : email,
+      session: data ? data.session : null
+    };
   }
 
   async function signOut() {
@@ -44,17 +85,18 @@ window.KONOUZ_SUPABASE = (function () {
       .order('month_key', { ascending: true });
 
     if (error) {
-      console.warn('Supabase public read fallback:', error.message);
+      console.warn('Public leaderboard read error:', error.code || '', error.message);
       return null;
     }
     const months = {};
     (data || []).forEach((row) => {
       if (row && row.month_key && row.payload) {
+        const cleanPayload = stripPrivateFromSeason(row.payload);
         months[row.month_key] = {
-          ...row.payload,
+          ...cleanPayload,
           monthKey: row.month_key,
-          status: row.status || row.payload.status || 'published',
-          publishedAt: row.published_at || row.payload.publishedAt || null
+          status: row.status || cleanPayload.status || 'published',
+          publishedAt: row.published_at || cleanPayload.publishedAt || null
         };
       }
     });
@@ -62,13 +104,18 @@ window.KONOUZ_SUPABASE = (function () {
   }
 
   async function loadPrivateMonths() {
-    if (!client) return null;
+    if (!client) {
+      throw new Error('تعذّر قراءة البيانات الخاصة حاليًا.');
+    }
     const { data, error } = await client
       .from('seasons_private')
       .select('month_key, payload, status, updated_at')
       .order('month_key', { ascending: true });
 
     if (error) {
+      if (error.code === '42501') {
+        throw new Error('تعذّر قراءة البيانات الخاصة: نقص صلاحيات الجدول (42501).');
+      }
       throw new Error('لا تملك صلاحية قراءة البيانات الخاصة أو انتهت الجلسة.');
     }
     const months = {};
@@ -85,7 +132,9 @@ window.KONOUZ_SUPABASE = (function () {
   }
 
   async function savePrivateDraft(monthKey, draftSeason) {
-    if (!client) return false;
+    if (!client) {
+      throw new Error('تعذّر حفظ المسودة حاليًا.');
+    }
     const { error } = await client
       .from('seasons_private')
       .upsert({
@@ -96,32 +145,44 @@ window.KONOUZ_SUPABASE = (function () {
       }, { onConflict: 'month_key' });
 
     if (error) {
-      throw new Error(error.message || 'تعذّر حفظ المسودة في Supabase.');
+      throw new Error(
+        error.code === '42501'
+          ? 'تعذّر حفظ المسودة: نقص صلاحيات الجدول (42501).'
+          : (error.message || 'تعذّر حفظ المسودة.')
+      );
     }
     return true;
   }
 
   async function publishMonth(monthKey, draftSeason, sanitizedPublicSeason) {
-    if (!client) return false;
+    if (!client) {
+      throw new Error('تعذّر نشر الشهر حاليًا.');
+    }
     await savePrivateDraft(monthKey, draftSeason);
 
+    const cleanPublic = stripPrivateFromSeason(sanitizedPublicSeason);
     const { error } = await client
       .from('leaderboard_public')
       .upsert({
         month_key: monthKey,
-        status: sanitizedPublicSeason.status || 'published',
-        payload: sanitizedPublicSeason,
-        published_at: sanitizedPublicSeason.publishedAt || new Date().toISOString()
+        status: cleanPublic.status || 'published',
+        payload: cleanPublic,
+        published_at: cleanPublic.publishedAt || new Date().toISOString()
       }, { onConflict: 'month_key' });
 
     if (error) {
-      throw new Error(error.message || 'تعذّر نشر الشهر في لوحة الصدارة العامة.');
+      throw new Error(
+        error.code === '42501'
+          ? 'تعذّر نشر الصدارة: نقص صلاحيات الجدول (42501).'
+          : (error.message || 'تعذّر نشر الشهر في لوحة الصدارة العامة.')
+      );
     }
     return true;
   }
 
   return {
     isConfigured,
+    checkIsAdmin,
     getSession,
     signIn,
     signOut,

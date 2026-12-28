@@ -35,6 +35,16 @@ as $$
   select lower(coalesce(auth.jwt() ->> 'email', '')) = 'hady0mb@gmail.com';
 $$;
 
+grant usage on schema public to anon, authenticated;
+grant execute on function public.is_konouz_admin() to anon, authenticated;
+
+revoke all on public.leaderboard_public from anon, authenticated;
+grant select on public.leaderboard_public to anon, authenticated;
+grant insert, update, delete on public.leaderboard_public to authenticated;
+
+revoke all on public.seasons_private from anon, authenticated;
+grant select, insert, update, delete on public.seasons_private to authenticated;
+
 -- سياسات جدول الصدارة العامة (leaderboard_public)
 drop policy if exists "Public can read published leaderboard" on public.leaderboard_public;
 create policy "Public can read published leaderboard"
